@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Queen Isabela 2026 - Tabulation System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --dark-gold: #AA8C2C;
+            --black: #1a1a1a;
+            --white: #ffffff;
+            --gray: #f4f4f4;
+            --error: #ff4d4d;
+            --success: #28a745;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--black);
+            color: var(--white);
+            min-height: 100vh;
+        }
+
+        /* --- Login Screen --- */
+        #login-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: #111;
+        }
+
+        .login-card {
+            background: #222;
+            padding: 40px;
+            border-radius: 10px;
+            border: 2px solid var(--gold);
+            text-align: center;
+            width: 350px;
+        }
+
+        .login-card h1 { font-family: 'Cinzel', serif; color: var(--gold); margin-bottom: 20px; }
+        
+        select, input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border: 1px solid var(--gold);
+            background: #fff;
+        }
+
+        button {
+            background: linear-gradient(45deg, var(--dark-gold), var(--gold));
+            border: none;
+            padding: 12px 20px;
+            color: var(--black);
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        button:hover { transform: scale(1.02); }
+        button:disabled { background: #555; cursor: not-allowed; color: #888; }
+
+        /* --- Dashboard Layout --- */
+        .dashboard-container {
+            display: none; /* Hidden by default */
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: #111;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--gold);
+        }
+
+        .logo-area { display: flex; align-items: center; gap: 15px; }
+        .header-title { font-family: 'Cinzel', serif; color: var(--gold); font-size: 1.5rem; }
+
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            background: #222;
+        }
+
+        /* --- Sidebar (Candidates) --- */
+        .sidebar {
+            width: 300px;
+            overflow-y: auto;
+            background: #1a1a1a;
+            border-right: 1px solid var(--gold);
+        }
+
+        .candidate-item {
+            padding: 15px;
+            border-bottom: 1px solid #333;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .candidate-item:hover, .candidate-item.active { background: rgba(212, 175, 55, 0.2); }
+        .candidate-item.submitted { border-left: 5px solid var(--success); }
+        
+        .c-municipality { font-size: 1.1rem; font-weight: 700; color: var(--gold); display: block; text-transform: uppercase; }
+        .c-name { font-size: 0.85rem; color: #ccc; }
+        .c-number { font-weight: bold; background: var(--gold); color: var(--black); padding: 2px 6px; border-radius: 3px; font-size: 0.8rem; }
+
+        /* --- Work Area --- */
+        .work-area {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .profile-header {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 10px;
+            align-items: center;
+        }
+
+        .profile-placeholder {
+            width: 100px;
+            height: 100px;
+            background: #333;
+            border: 2px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .profile-info h2 { margin: 0; font-family: 'Cinzel', serif; color: var(--gold); font-size: 2.5rem; }
+        .profile-info h3 { margin: 5px 0; font-size: 1.5rem; }
+
+        /* --- Scoring Form --- */
+        .scoring-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .score-card {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .score-card label { display: block; margin-bottom: 10px; font-weight: bold; color: var(--gold); }
+        .score-card small { display: block; font-size: 0.8rem; margin-bottom: 10px; color: #aaa; }
+        
+        .score-input {
+            width: 80px;
+            padding: 10px;
+            font-size: 1.5rem;
+            text-align: center;
+            border: 2px solid var(--gold);
+            background: #fff;
+            color: #000;
+        }
+
+        .total-section {
+            background: var(--gold);
+            color: var(--black);
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .actions { margin-top: 20px; display: flex; gap: 10px; }
+        .btn-submit { background: var(--success); color: white; }
+        .btn-lock-icon { font-size: 1.2rem; margin-left: 10px; }
+
+        /* --- Admin Dashboard --- */
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            color: black;
+            font-size: 0.9rem;
+        }
+
+        .admin-table th, .admin-table td { padding: 10px; border: 1px solid #ddd; text-align: center; }
+        .admin-table th { background: var(--black); color: var(--gold); }
+        .admin-table tr:nth-child(even) { background: #f2f2f2; }
+
+        .settings-panel {
+            background: rgba(255,255,255,0.9);
+            color: black;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .admin-controls button {
+            width: auto;
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            margin: 0;
+        }
+
+        .hidden { display: none !important; }
+        
+    </style>
+</head>
+<body id="body-bg">
+
+    <div id="login-section">
+        <div class="login-card">
+            <h1>Queen Isabela 2026</h1>
+            <select id="user-role">
+                <option value="" disabled selected>Select User</option>
+                <option value="admin">Administrator</option>
+                <option value="judge1">Judge 1: Albert Andrada</option>
+                <option value="judge2">Judge 2: Dong Omaga Diaz</option>
+                <option value="judge3">Judge 3: Joseph Domingo</option>
+                <option value="judge4">Judge 4: Roland Esquivias</option>
+                <option value="judge5">Judge 5: Barge Ramos</option>
+            </select>
+            <input type="password" id="password" placeholder="Enter Password">
+            <button onclick="attemptLogin()">ENTER SYSTEM</button>
+            <p id="login-error" style="color: var(--error); display: none;">Invalid Password</p>
+        </div>
+    </div>
+
+    <div id="app-container" class="dashboard-container hidden">
+        <header>
+            <div class="logo-area">
+                <div>
+                    <div class="header-title">QUEEN ISABELA 2026</div>
+                    <div id="user-display" style="font-size: 0.9rem; color: #ccc;"></div>
+                </div>
+            </div>
+            <div>
+                <button onclick="logout()" style="width: auto; background: #333; color: white;">LOGOUT</button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div id="sidebar" class="sidebar">
+                </div>
+
+            <div class="work-area">
+                
+                <div id="judge-view" class="hidden">
+                    <div class="profile-header">
+                        <div class="profile-placeholder" id="candidate-placeholder">#</div>
+                        <div class="profile-info">
+                            <h2 id="disp-municipality">MUNICIPALITY</h2>
+                            <h3 id="disp-name">Candidate Name</h3>
+                            <span id="disp-number" style="background:var(--gold); color:black; padding:2px 8px; font-weight:bold;">#00</span>
+                        </div>
+                    </div>
+
+                    <div class="scoring-grid">
+                        <div class="score-card">
+                            <label>DEPORTMENT (40%)</label>
+                            <small>Manner of presentation, posture, movement</small>
+                            <input type="number" id="score-deportment" class="score-input" min="0" max="40" step="0.5" oninput="validateScore(this, 40)">
+                        </div>
+                        <div class="score-card">
+                            <label>STYLE & FIT (40%)</label>
+                            <small>Relationship between wearer and attire</small>
+                            <input type="number" id="score-style" class="score-input" min="0" max="40" step="0.5" oninput="validateScore(this, 40)">
+                        </div>
+                        <div class="score-card">
+                            <label>TOTAL LOOK (20%)</label>
+                            <small>Head-to-toe unified aesthetic</small>
+                            <input type="number" id="score-look" class="score-input" min="0" max="20" step="0.5" oninput="validateScore(this, 20)">
+                        </div>
+                    </div>
+
+                    <div class="total-section">
+                        <span>TOTAL SCORE: <span id="calc-total">0</span>%</span>
+                        <span id="score-warning" style="font-size:0.8rem; color: #a00; display:none;">Below 75% not allowed</span>
+                    </div>
+
+                    <div class="actions">
+                        <button id="btn-submit-score" class="btn-submit" onclick="submitScore()">SUBMIT & LOCK <span class="lock-icon">🔒</span></button>
+                    </div>
+                </div>
+
+                <div id="admin-view" class="hidden">
+                    <div class="settings-panel">
+                        <h3>System Configuration</h3>
+                        <button onclick="downloadReport()" style="background: var(--black); color: var(--gold);">🖨️ DOWNLOAD OFFICIAL REPORT (MS WORD)</button>
+                        <button onclick="resetSystem()" style="background: #a00; color: white;">⚠️ RESET ALL DATA</button>
+                    </div>
+
+                    <div style="background: white; padding: 10px; overflow-x: auto;">
+                        <table class="admin-table" id="ranking-table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>#</th>
+                                    <th>Municipality</th>
+                                    <th>Candidate</th>
+                                    <th>J1</th>
+                                    <th>J2</th>
+                                    <th>J3</th>
+                                    <th>J4</th>
+                                    <th>J5</th>
+                                    <th>Average</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-table-body">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA INITIALIZATION ---
+        const judges = {
+            'judge1': 'Albert Andrada',
+            'judge2': 'Dong Omaga Diaz',
+            'judge3': 'Joseph Domingo',
+            'judge4': 'Roland Esquivias',
+            'judge5': 'Barge Ramos'
+        };
+
+        const initialCandidates = [
+            { no: 1, mun: 'Burgos', name: 'REALYN B. VIERNES' },
+            { no: 2, mun: 'Delfin Albano', name: 'KRISHA GAE P. PUA' },
+            { no: 3, mun: 'Luna', name: 'RONILA ANGELICA M. GALUTERA' },
+            { no: 4, mun: 'San Manuel', name: 'REINA MAE PINEDA' },
+            { no: 5, mun: 'San Mateo', name: 'ELENI ATHINA DOMINGO' },
+            { no: 6, mun: 'Mallig', name: 'DONNA C. GALAMGAM' },
+            { no: 7, mun: 'Quezon', name: 'ALMIRAH MACEY P. BAUN' },
+            { no: 8, mun: 'Cabatuan', name: 'ALMIRAH C. RIVERA' },
+            { no: 9, mun: 'Cauayan City', name: 'SANDRINE DESIREE C. CRISTOBAL' },
+            { no: 10, mun: 'Dinapigue', name: 'KRISTELLE ANN A. PORRAS' },
+            { no: 11, mun: 'Cabagan', name: 'ASHLEY NICOLE M. GUINGAB' },
+            { no: 12, mun: 'San Guillermo', name: 'CAREN JOY M. LUGO' },
+            { no: 13, mun: 'Gamu', name: 'ALYSSA JENETIANO' },
+            { no: 14, mun: 'Aurora', name: 'YVONNE MAYE P. CABADDU' },
+            { no: 15, mun: 'Cordon', name: 'JHESSA MAE M. BUSANIA' },
+            { no: 16, mun: 'Reina Mercedes', name: 'ABBEY MARIE A. THORLEY' },
+            { no: 17, mun: 'Echague', name: 'ASHERA MISHAEL V. GALLEGOS' },
+            { no: 18, mun: 'Alicia', name: 'CHRISTINE JANE C. ALVARADO' },
+            { no: 19, mun: 'Santiago City', name: 'ZAKAREE ZEA T. BOUFFARD' },
+            { no: 20, mun: 'Quirino', name: 'KHATE GLEIZA MARIE M. ALFONSO' },
+            { no: 21, mun: 'San Pablo', name: 'DIANNA MHAE Z. TUMALIUAN' },
+            { no: 22, mun: 'San Agustin', name: 'ALLIYAH ZYRELLE A. PASCUAL' },
+            { no: 23, mun: 'San Isidro', name: 'CRYSTAL DIANNE T. PERA' },
+            { no: 24, mun: 'Tumauini', name: 'PRIMA JOY N. ALAMBAN' },
+            { no: 25, mun: 'Angadanan', name: 'ADASSAH SHEN L. ZUELA' },
+            { no: 26, mun: 'City of Ilagan', name: 'MARIELLA MIRASOL LOURDES A. TYRELL' },
+            { no: 27, mun: 'Naguilian', name: 'MARIA NOVALYN CHARISSE L. LAGASCA' },
+            { no: 28, mun: 'Santa Maria', name: 'CHARLENE C. LAGGUI' },
+            { no: 29, mun: 'Jones', name: 'HONEY DENISE R. CACHAPERO' },
+            { no: 30, mun: 'Ramon', name: 'PRINCESS MARGARETH T. VALDEZ' },
+            { no: 31, mun: 'Roxas', name: 'LEA ANGELA F. CANUS' }
+        ];
+
+        // --- STATE MANAGEMENT ---
+        let appState = {
+            scores: {} // Format: { candidateId: { judge1: {d:40, s:40, t:20, total:100, locked: true}, ... } }
+        };
+
+        let currentUser = null;
+        let selectedCandidateId = 1;
+
+        // --- INITIALIZATION ---
+        window.onload = function() {
+            loadData();
+        };
+
+        function loadData() {
+            const stored = localStorage.getItem('isabelaPageantData');
+            if (stored) {
+                appState = JSON.parse(stored);
+            } else {
+                // Initialize structure
+                initialCandidates.forEach(c => {
+                    appState.scores[c.no] = {};
+                });
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('isabelaPageantData', JSON.stringify(appState));
+            refreshUI();
+        }
+
+        // --- AUTHENTICATION ---
+        function attemptLogin() {
+            const role = document.getElementById('user-role').value;
+            const pass = document.getElementById('password').value;
+            const errorMsg = document.getElementById('login-error');
+
+            let authorized = false;
+
+            if (role === 'admin' && pass === '1234') authorized = true;
+            else if (role.startsWith('judge') && pass === '123') authorized = true;
+
+            if (authorized) {
+                currentUser = role;
+                document.getElementById('login-section').style.display = 'none';
+                document.getElementById('app-container').classList.remove('hidden');
+                document.getElementById('app-container').style.display = 'flex';
+                initDashboard();
+            } else {
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        function logout() {
+            location.reload();
+        }
+
+        // --- DASHBOARD LOGIC ---
+        function initDashboard() {
+            const isJudge = currentUser.startsWith('judge');
+            const judgeName = isJudge ? judges[currentUser] : 'Administrator';
+            document.getElementById('user-display').innerText = `Logged in as: ${judgeName}`;
+
+            if (isJudge) {
+                document.getElementById('sidebar').classList.remove('hidden');
+                document.getElementById('judge-view').classList.remove('hidden');
+                document.getElementById('admin-view').classList.add('hidden');
+                renderCandidateList();
+                loadCandidate(1);
+            } else {
+                document.getElementById('sidebar').classList.add('hidden');
+                document.getElementById('judge-view').classList.add('hidden');
+                document.getElementById('admin-view').classList.remove('hidden');
+                renderAdminTable();
+            }
+        }
+
+        // --- JUDGE FUNCTIONS ---
+        function renderCandidateList() {
+            const container = document.getElementById('sidebar');
+            container.innerHTML = '';
+            
+            initialCandidates.forEach(c => {
+                const div = document.createElement('div');
+                div.className = 'candidate-item';
+                div.onclick = () => loadCandidate(c.no);
+                
+                // Check if submitted by current judge
+                const isSubmitted = appState.scores[c.no] && 
+                                    appState.scores[c.no][currentUser] && 
+                                    appState.scores[c.no][currentUser].locked;
+
+                if (isSubmitted) div.classList.add('submitted');
+                if (c.no === selectedCandidateId) div.classList.add('active');
+
+                div.innerHTML = `
+                    <span class="c-number">${c.no}</span>
+                    <div>
+                        <span class="c-municipality">${c.mun}</span>
+                        <span class="c-name">${c.name}</span>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function loadCandidate(id) {
+            selectedCandidateId = id;
+            const c = initialCandidates.find(x => x.no === id);
+            
+            // UI Updates
+            document.getElementById('disp-municipality').innerText = c.mun;
+            document.getElementById('disp-name').innerText = c.name;
+            document.getElementById('disp-number').innerText = `#${c.no}`;
+            document.getElementById('candidate-placeholder').innerText = c.no;
+
+            // Reset Inputs
+            const inputs = ['score-deportment', 'score-style', 'score-look'];
+            inputs.forEach(i => {
+                document.getElementById(i).value = '';
+                document.getElementById(i).disabled = false;
+            });
+            document.getElementById('calc-total').innerText = '0';
+            document.getElementById('btn-submit-score').disabled = false;
+            document.getElementById('btn-submit-score').innerHTML = 'SUBMIT & LOCK 🔒';
+
+            // Check if existing data
+            if (appState.scores[id] && appState.scores[id][currentUser]) {
+                const s = appState.scores[id][currentUser];
+                document.getElementById('score-deportment').value = s.d;
+                document.getElementById('score-style').value = s.s;
+                document.getElementById('score-look').value = s.t;
+                calculateTotal();
+
+                if (s.locked) {
+                    inputs.forEach(i => document.getElementById(i).disabled = true);
+                    document.getElementById('btn-submit-score').disabled = true;
+                    document.getElementById('btn-submit-score').innerHTML = 'LOCKED (Sent to Admin)';
+                }
+            }
+
+            // Update sidebar highlight
+            renderCandidateList();
+        }
+
+        function validateScore(input, max) {
+            let val = parseFloat(input.value);
+            
+            // Decimal check (.50 only)
+            if (val % 0.5 !== 0) {
+                // Round to nearest 0.5
+                val = Math.round(val * 2) / 2;
+                input.value = val;
+            }
+
+            // Max/Min check
+            if (val > max) input.value = max;
+            if (val < 0) input.value = 0;
+
+            calculateTotal();
+        }
+
+        function calculateTotal() {
+            const d = parseFloat(document.getElementById('score-deportment').value) || 0;
+            const s = parseFloat(document.getElementById('score-style').value) || 0;
+            const t = parseFloat(document.getElementById('score-look').value) || 0;
+            const total = d + s + t;
+
+            document.getElementById('calc-total').innerText = total;
+
+            const btn = document.getElementById('btn-submit-score');
+            const warning = document.getElementById('score-warning');
+
+            // Logic: Cannot submit if below 75 OR locked
+            // Note: We check lock status in loadCandidate, here we just check value
+            const currentlyLocked = btn.innerHTML.includes('LOCKED');
+
+            if (!currentlyLocked) {
+                if (total < 75) {
+                    btn.disabled = true;
+                    warning.style.display = 'inline';
+                } else {
+                    btn.disabled = false;
+                    warning.style.display = 'none';
+                }
+            }
+        }
+
+        function submitScore() {
+            if (!confirm("Are you sure? This will lock the score.")) return;
+
+            const d = parseFloat(document.getElementById('score-deportment').value);
+            const s = parseFloat(document.getElementById('score-style').value);
+            const t = parseFloat(document.getElementById('score-look').value);
+            const total = d + s + t;
+
+            if(!appState.scores[selectedCandidateId]) appState.scores[selectedCandidateId] = {};
+            
+            appState.scores[selectedCandidateId][currentUser] = {
+                d: d, s: s, t: t, total: total, locked: true
+            };
+
+            saveData();
+            loadCandidate(selectedCandidateId); // Refreshes UI to locked state
+            
+            // Auto-move to next if not last
+            if(selectedCandidateId < 31) {
+                setTimeout(() => loadCandidate(selectedCandidateId + 1), 1000);
+            }
+        }
+
+        // --- ADMIN FUNCTIONS ---
+        function renderAdminTable() {
+            const tbody = document.getElementById('admin-table-body');
+            tbody.innerHTML = '';
+
+            // Calculate Averages and Sort
+            let rankList = initialCandidates.map(c => {
+                let totalScore = 0;
+                let count = 0;
+                let judgeScores = {};
+
+                Object.keys(judges).forEach(jid => {
+                    if (appState.scores[c.no] && appState.scores[c.no][jid]) {
+                        totalScore += appState.scores[c.no][jid].total;
+                        judgeScores[jid] = appState.scores[c.no][jid].total;
+                        count++;
+                    } else {
+                        judgeScores[jid] = '-';
+                    }
+                });
+
+                const avg = count > 0 ? (totalScore / count).toFixed(2) : 0;
+                return { ...c, judgeScores, avg, rawTotal: totalScore };
+            });
+
+            // Sort by Average Descending
+            rankList.sort((a, b) => b.avg - a.avg);
+
+            rankList.forEach((c, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-weight:bold; font-size:1.2em;">${index + 1}</td>
+                    <td>${c.no}</td>
+                    <td style="font-weight:bold; color:var(--dark-gold); text-transform:uppercase;">${c.mun}</td>
+                    <td>${c.name}</td>
+                    <td>${formatJudgeCell(c.no, 'judge1', c.judgeScores.judge1)}</td>
+                    <td>${formatJudgeCell(c.no, 'judge2', c.judgeScores.judge2)}</td>
+                    <td>${formatJudgeCell(c.no, 'judge3', c.judgeScores.judge3)}</td>
+                    <td>${formatJudgeCell(c.no, 'judge4', c.judgeScores.judge4)}</td>
+                    <td>${formatJudgeCell(c.no, 'judge5', c.judgeScores.judge5)}</td>
+                    <td style="font-weight:bold;">${c.avg}%</td>
+                    <td><button onclick="unlockCandidate(${c.no})" style="font-size:0.7rem; background:#444;">Unlock All</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function formatJudgeCell(cid, jid, score) {
+            if (score === '-') return '<span style="color:#ccc;">...</span>';
+            // Check if locked
+            const isLocked = appState.scores[cid][jid].locked;
+            return isLocked ? `<b>${score}</b>` : `${score} (Draft)`;
+        }
+
+        function unlockCandidate(cid) {
+            if(confirm(`Unlock all scores for Candidate #${cid}? Judges can edit again.`)) {
+                Object.keys(judges).forEach(jid => {
+                    if (appState.scores[cid] && appState.scores[cid][jid]) {
+                        appState.scores[cid][jid].locked = false;
+                    }
+                });
+                saveData();
+                renderAdminTable();
+            }
+        }
+
+        function resetSystem() {
+            if(confirm("CRITICAL WARNING: This will delete ALL scores. Are you sure?")) {
+                localStorage.removeItem('isabelaPageantData');
+                location.reload();
+            }
+        }
+
+        function refreshUI() {
+            // Helper to refresh current view if needed
+            if (currentUser === 'admin') renderAdminTable();
+        }
+
+        // --- EXPORT TO WORD ---
+        function downloadReport() {
+            const header = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' 
+                      xmlns:w='urn:schemas-microsoft-com:office:word' 
+                      xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>Result</title>
+                <style>
+                    body { font-family: Arial; }
+                    table { width: 100%; border-collapse: collapse; }
+                    td, th { border: 1px solid black; padding: 5px; text-align: center; }
+                    .header { text-align: center; margin-bottom: 20px; }
+                </style>
+                </head><body>
+                <div class="header">
+                    <h1>QUEEN ISABELA 2026</h1>
+                    <h2>OFFICIAL TABULATION REPORT</h2>
+                </div>
+            `;
+
+            // Clone table logic specifically for export (sorted)
+            let rows = '';
+            // Re-calculate logic (duplicate of renderAdminTable logic for pure data)
+             let rankList = initialCandidates.map(c => {
+                let totalScore = 0;
+                let count = 0;
+                Object.keys(judges).forEach(jid => {
+                    if (appState.scores[c.no] && appState.scores[c.no][jid]) {
+                        totalScore += appState.scores[c.no][jid].total;
+                        count++;
+                    }
+                });
+                const avg = count > 0 ? (totalScore / count).toFixed(2) : 0;
+                return { ...c, avg };
+            }).sort((a, b) => b.avg - a.avg);
+
+            rankList.forEach((c, idx) => {
+                rows += `<tr>
+                    <td>${idx + 1}</td>
+                    <td>${c.mun}</td>
+                    <td>${c.name}</td>
+                    <td>${c.avg}%</td>
+                </tr>`;
+            });
+
+            const tableHtml = `
+                <table>
+                    <thead>
+                        <tr style="background-color: #D4AF37;">
+                            <th>RANK</th>
+                            <th>MUNICIPALITY</th>
+                            <th>CANDIDATE</th>
+                            <th>FINAL SCORE</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            `;
+
+            const footer = `
+                <br><br><br>
+                <table style="border:none;">
+                    <tr style="border:none;">
+                        <td style="border:none;">_______________________<br><b>Albert Andrada</b></td>
+                        <td style="border:none;">_______________________<br><b>Dong Omaga Diaz</b></td>
+                        <td style="border:none;">_______________________<br><b>Joseph Domingo</b></td>
+                    </tr>
+                    <tr style="border:none;">
+                        <td style="border:none; padding-top:30px;">_______________________<br><b>Roland Esquivias</b></td>
+                        <td style="border:none; padding-top:30px;">_______________________<br><b>Barge Ramos</b></td>
+                        <td style="border:none;"></td>
+                    </tr>
+                </table>
+                </body></html>
+            `;
+
+            const sourceHTML = header + tableHtml + footer;
+            
+            const source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
+            const fileDownload = document.createElement("a");
+            document.body.appendChild(fileDownload);
+            fileDownload.href = source;
+            fileDownload.download = 'Queen_Isabela_2026_Results.doc';
+            fileDownload.click();
+            document.body.removeChild(fileDownload);
+        }
+
+        // --- LIVE SYNC SIMULATION LISTENER ---
+        // This makes it work across tabs in the same browser
+        window.addEventListener('storage', (e) => {
+            if(e.key === 'isabelaPageantData') {
+                loadData();
+                if(currentUser === 'admin') renderAdminTable();
+                if(currentUser && currentUser.startsWith('judge')) loadCandidate(selectedCandidateId);
+            }
+        });
+
+    </script>
+</body>
+</html>
